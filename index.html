@@ -66,6 +66,7 @@ h2{font-size:clamp(38px,6.6vw,100px);line-height:.94;font-weight:600;letter-spac
 .hd p b{display:block;color:var(--ink);font-weight:600}
 /* every row is justified: frames share one height, widths follow their own ratio */
 .row{display:flex;gap:var(--gap)}
+.row.solo figure{flex:1 1 100%;aspect-ratio:6/5}.row.solo img{object-position:50% 38%}
 .row+.row{margin-top:var(--gap)}
 .row figure{flex:var(--r) 1 0;aspect-ratio:var(--r);overflow:hidden;background:#111}
 .sub{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 40px;font-size:16px;color:var(--mut);margin:clamp(28px,3.4vw,52px) 0 14px}
@@ -87,7 +88,7 @@ footer .c a{padding:9px 0;overflow-wrap:anywhere}
 @media(max-width:760px){
  nav{gap:20px}.nm{white-space:normal;font-size:23vw}.nm span{display:block}
  .bb{padding-bottom:24px;flex-direction:column;align-items:flex-start;gap:10px}.now{text-align:left}
- .row.v{flex-wrap:wrap}.row.v figure:first-child{flex-basis:100%}
+ .row.solo figure{aspect-ratio:3/4}.row.v{flex-wrap:wrap}.row.v figure:first-child{flex-basis:100%}
  .four{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:24px}
  .ab{grid-template-columns:1fr}
 }
@@ -124,14 +125,14 @@ const ACTS=[
  {n:'Adam Port',w:'Flydance weekend',y:'Cyprus, 2025',rows:[[['port-1',W]],[['port-2',W],['port-3',W]]]},
  {n:'BLOND:ISH b2b Vintage Culture',w:'Hï Ibiza',y:'Spain, 2024',rows:[[['blond-1',P],['blond-2',P],['blond-3',P]]]},
  {n:'Adam Ten b2b Mita Gami',w:'Maccabi House at Pacha Ibiza',y:'Spain, 2025',rows:[[['pacha-2',F],['pacha-1',F],['pacha-3',F]]]},
- {n:'Mochakk',w:'Brunch Electronik, São Paulo',y:'Brazil, 2024',rows:[[['mochakk-1',P],['mochakk-3',S3,1],['mochakk-2',P]]]},
+ {n:'Mochakk',w:'Brunch Electronik, São Paulo',y:'Brazil, 2024',rows:[[['mochakk-1200',S3,2]]]},
  {n:'OMRI. b2b Rafael',w:'Paradise at UNVRS, Ibiza',y:'Spain, 2026',rows:[[['unvrs-3',P],['unvrs-2',P],['unvrs-1',P]]]},
 ];
 const MORE=[['yama','Yamagucci b2b Bontan','Mayan Warrior, Limassol, 2026'],['joezi','Joezi','BTRFLY FX, Limassol, 2026'],['moblack','MoBlack','Belgium, 2025'],['kybba','KYBBA','Cyprus, 2026']];
 /* phones get lighter files */
 const Z=matchMedia('(max-width:700px)').matches?'-s':'';
-const med=(id,alt,p)=>p?`<img loading="lazy" src="media/${id}.jpg" alt="${alt}">`:`<video muted loop playsinline preload="none" poster="media/${id}.jpg" data-src="media/${id}${Z}.mp4" aria-label="${alt}"></video>`;
-const rows=(rs,alt)=>rs.map(r=>`<div class="row${r.length>2?' v':''}">${r.map(([id,q,p])=>`<figure style="--r:${q}">${med(id,alt,p)}</figure>`).join('')}</div>`).join('');
+const med=(id,alt,p)=>p?`<img loading="lazy" src="media/${id}.jpg"${p==2?` srcset="media/${id}.jpg 1200w, media/${id.replace(1200,2160)}.jpg 2160w" sizes="100vw"`:''} alt="${alt}">`:`<video muted loop playsinline preload="none" poster="media/${id}.jpg" data-src="media/${id}${Z}.mp4" aria-label="${alt}"></video>`;
+const rows=(rs,alt)=>rs.map(r=>`<div class="row${r.length>2?' v':r[0][2]==2?' solo':''}">${r.map(([id,q,p])=>`<figure style="--r:${q}">${med(id,alt,p)}</figure>`).join('')}</div>`).join('');
 const sub=(a,b)=>`<p class="sub"><b>${a}</b><span>${b}</span></p>`;
 $('#work').innerHTML=ACTS.map(a=>`<section class="act"><div class="hd"><h2>${a.n}</h2><p><b>${a.w}</b>${a.y}</p></div>${rows(a.rows,a.n+', '+a.w)}${a.sub?sub(...a.sub)+rows(a.rows2,a.n+', '+a.sub[0]):''}</section>`).join('')
  +`<section class="act"><div class="hd"><h2>More nights</h2></div><div class="four">${MORE.map(([id,n,w])=>`<figure><div>${med(id,n+', '+w)}</div><figcaption><b>${n}</b>${w}</figcaption></figure>`).join('')}</div></section>`
@@ -140,10 +141,12 @@ $('#work').innerHTML=ACTS.map(a=>`<section class="act"><div class="hd"><h2>${a.n
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* loops play muted, only while on screen */
 const load=v=>{if(!v.src){v.preload='auto';v.src=v.dataset.src}};
+/* a clip cut off by a weak connection tries again */
+const again=v=>{let k=0;v.addEventListener('error',()=>{if(k++<4)setTimeout(()=>{v.load();if(!still&&(v.classList.contains('on')||v.closest('main')))v.play().catch(()=>{})},1500*k)})};
 const lio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){load(e.target);lio.unobserve(e.target)}}),{rootMargin:'1400px'});
 const vio=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;
  if(e.isIntersecting){load(v);if(!still)v.play().catch(()=>{})}else v.pause()}),{rootMargin:'200px'});
-document.querySelectorAll('main video').forEach(v=>{lio.observe(v);vio.observe(v)});
+document.querySelectorAll('main video').forEach(v=>{again(v);lio.observe(v);vio.observe(v)});
 
 /* fit the name to the width */
 const nm=$('.nm'),fitN=()=>{nm.style.fontSize='';const cs=getComputedStyle(nm),pad=parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight),avail=nm.clientWidth-pad;
@@ -156,7 +159,7 @@ document.fonts?.ready.then(fitN);addEventListener('resize',fitN);fitN();
 const WIDE=[['h-hugel','HUGEL, Limassol'],['h-vintage','Vintage Culture, Mayan Warrior, Cyprus'],['h-port','Adam Port, Cyprus']];
 const TALL=[['h-hugel-t','HUGEL, Limassol'],['h-pacha','Adam Ten b2b Mita Gami, Pacha Ibiza'],['h-omri','OMRI., BOMA, Rio de Janeiro']];
 const hero=$('.hero'),cuts=$('#cuts'),H=matchMedia('(max-aspect-ratio:1/1)').matches?TALL:WIDE;
-const vids=H.map(([id])=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=`media/${id}.jpg`;v.src=`media/${id}${Z}.mp4`;cuts.appendChild(v);return v});
+const vids=H.map(([id])=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=`media/${id}.jpg`;v.src=`media/${id}${Z}.mp4`;cuts.appendChild(v);again(v);return v});
 let n=0,vis=true,timer;
 const show=i=>{n=i;vids.forEach((v,j)=>{v.classList.toggle('on',j==i);if(j==i){if(!still)v.play().catch(()=>{})}else{v.pause();v.currentTime=0}});$('#now').textContent=H[i][1]};
 /* each shot holds for its own length, then cuts, once the next one has loaded */
