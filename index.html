@@ -116,24 +116,24 @@ footer .c a{padding:9px 0;overflow-wrap:anywhere}
 
 <script>
 {
-const $=s=>document.querySelector(s),W=16/9,S=4/3,P=9/16,F=4/5;
+const $=s=>document.querySelector(s),W=16/9,S=4/3,P=9/16,F=4/5,S3=3/4;
 /* frames: [file, width/height, 'p' for a photo] */
 const ACTS=[
  {n:'HUGEL',w:'ETKO, Limassol',y:'Cyprus, 2026',rows:[[['hugel-1',S]],[['hugel-2',S],['hugel-3',S]]]},
  {n:'Vintage Culture',w:'Mayan Warrior, Limassol',y:'Cyprus, 2026',rows:[[['vintage-1',W]],[['vintage-2',W],['vintage-3',W]]]},
  {n:'Adam Port',w:'Flydance weekend',y:'Cyprus, 2025',rows:[[['port-1',W]],[['port-2',W],['port-3',W]]]},
  {n:'BLOND:ISH b2b Vintage Culture',w:'Hï Ibiza',y:'Spain, 2024',rows:[[['blond-1',P],['blond-2',P],['blond-3',P]]]},
- {n:'Adam Ten b2b Mita Gami',w:'Maccabi House at Pacha Ibiza',y:'Spain, 2025',rows:[[['pacha-2',F],['pacha-1',F],['pacha-3',F]]],
-  sub:['BOMA Carnival, Museu do Amanhã','Rio de Janeiro, 2026'],rows2:[[['boma-1',P],['boma-3',P],['boma-2',P]]]},
- {n:'Omri. b2b Rafael',w:'Paradise at UNVRS, Ibiza',y:'Spain, 2026',rows:[[['unvrs-3',P],['unvrs-2',P],['unvrs-1',P]]]},
+ {n:'Adam Ten b2b Mita Gami',w:'Maccabi House at Pacha Ibiza',y:'Spain, 2025',rows:[[['pacha-2',F],['pacha-1',F],['pacha-3',F]]]},
+ {n:'Mochakk',w:'Brunch Electronik, São Paulo',y:'Brazil, 2024',rows:[[['mochakk-1',P],['mochakk-3',S3,1],['mochakk-2',P]]]},
+ {n:'OMRI. b2b Rafael',w:'Paradise at UNVRS, Ibiza',y:'Spain, 2026',rows:[[['unvrs-3',P],['unvrs-2',P],['unvrs-1',P]]]},
 ];
-const MORE=[['yama','Yamagucci b2b Bontan','Mayan Warrior, Limassol, 2026'],['joezi','Joezi','BTRFLY FX, Limassol, 2026'],['moblack','MoBlack','TSIPOR, Tel Aviv, 2025'],['kybba','KYBBA','Cyprus, 2026']];
+const MORE=[['yama','Yamagucci b2b Bontan','Mayan Warrior, Limassol, 2026'],['joezi','Joezi','BTRFLY FX, Limassol, 2026'],['moblack','MoBlack','Belgium, 2025'],['kybba','KYBBA','Cyprus, 2026']];
 const med=(id,alt,p)=>p?`<img loading="lazy" src="media/${id}.jpg" alt="${alt}">`:`<video muted loop playsinline preload="none" poster="media/${id}.jpg" data-src="media/${id}.mp4" aria-label="${alt}"></video>`;
-const rows=(rs,alt)=>rs.map(r=>`<div class="row${r[0][1]<1?' v':''}">${r.map(([id,q,p])=>`<figure style="--r:${q}">${med(id,alt,p)}</figure>`).join('')}</div>`).join('');
+const rows=(rs,alt)=>rs.map(r=>`<div class="row${r.length>2?' v':''}">${r.map(([id,q,p])=>`<figure style="--r:${q}">${med(id,alt,p)}</figure>`).join('')}</div>`).join('');
 const sub=(a,b)=>`<p class="sub"><b>${a}</b><span>${b}</span></p>`;
 $('#work').innerHTML=ACTS.map(a=>`<section class="act"><div class="hd"><h2>${a.n}</h2><p><b>${a.w}</b>${a.y}</p></div>${rows(a.rows,a.n+', '+a.w)}${a.sub?sub(...a.sub)+rows(a.rows2,a.n+', '+a.sub[0]):''}</section>`).join('')
  +`<section class="act"><div class="hd"><h2>More nights</h2></div><div class="four">${MORE.map(([id,n,w])=>`<figure><div>${med(id,n+', '+w)}</div><figcaption><b>${n}</b>${w}</figcaption></figure>`).join('')}</div></section>`
- +`<section class="act"><div class="hd"><h2>Away from the booth</h2></div>${sub('Formula 1 Grand Prix','Bahrain, 2023')}${rows([[['f1-1',1.5,1],['f1-2',2/3,1],['f1-3',2/3,1]]],'Formula 1, Bahrain')}${sub('On the road','Peru, 2026 and Indonesia, 2025')}${rows([[['peru',S],['bali-1',2/3,1],['bali-2',2/3,1]]],'Travel work, Peru and Indonesia')}</section>`;
+ +`<section class="act"><div class="hd"><h2>Away from the booth</h2></div>${sub('Formula 1 Grand Prix','Bahrain, 2023')}${rows([[['f1-1',1.5,1],['f1-2',2/3,1],['f1-3',2/3,1]]],'Formula 1, Bahrain')}${sub('On the road','Peru and Patagonia, 2026. Indonesia, 2025')}${rows([[['peru',S],['bali-1',2/3,1],['bali-2',2/3,1]],[['patagonia',S],['machu',2/3,1],['peru-2',S]]],'Travel work, Peru, Patagonia and Indonesia')}</section>`;
 
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 /* loops play muted, only while on screen */
@@ -150,7 +150,7 @@ document.fonts?.ready.then(fitN);addEventListener('resize',fitN);fitN();
 
 /* hero: full-screen loops that hard-cut from one to the next */
 const WIDE=[['h-hugel','HUGEL, Limassol'],['h-vintage','Vintage Culture, Mayan Warrior, Cyprus'],['h-port','Adam Port, Cyprus']];
-const TALL=[['h-hugel-t','HUGEL, Limassol'],['h-pacha','Adam Ten b2b Mita Gami, Pacha Ibiza'],['h-omri','Omri., BOMA, Rio de Janeiro']];
+const TALL=[['h-hugel-t','HUGEL, Limassol'],['h-pacha','Adam Ten b2b Mita Gami, Pacha Ibiza'],['h-omri','OMRI., BOMA, Rio de Janeiro']];
 const hero=$('.hero'),cuts=$('#cuts'),H=matchMedia('(max-aspect-ratio:1/1)').matches?TALL:WIDE;
 const vids=H.map(([id])=>{const v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.setAttribute('playsinline','');v.preload='auto';v.poster=`media/${id}.jpg`;v.src=`media/${id}.mp4`;cuts.appendChild(v);return v});
 let n=0,vis=true,timer;
